@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniGPT 问答、计算器与实时 Agent · 11 天学习打卡</title>
+<style>
+:root{--ink:#173835;--muted:#526f69;--accent:#05705e;--line:#dae5df;--soft:#e4f4ed}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:1180px;margin:auto;padding:24px}button,select,textarea,input{font:inherit;color:inherit;background:white;border:1px solid #cbdad4;border-radius:9px;padding:7px 12px}button,summary,select,label.task,input[type=checkbox]{cursor:pointer}button{font-size:14px;font-weight:550}button:disabled{opacity:.45;cursor:default}button:not(:disabled):hover{background:#e1f0e7;color:#135547}button.primary{background:var(--accent);color:white;border-color:transparent}button.primary:hover{background:#095747;color:white}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ca932d}
+button, input,select{max-width:100%}input[type=number]{width:88px}input[type=checkbox]{accent-color:var(--accent);width:19px;height:19px;flex:none}h1,h2,h3,p{margin:0 0 9px}h1{font-size:clamp(23px,3vw,32px);font-weight:650}h2{font-size:26px}h3{font-size:17px}p{line-height:1.75}a{color:var(--accent);text-underline-offset:4px}code{overflow-wrap:anywhere}.row,.spread{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}.quiet,small,footer{color:var(--muted);font-size:13px}
+header{background:linear-gradient(115deg,#103d3f,#185a4a);color:white;padding:22px 28px;border-radius:19px;display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}header small{letter-spacing:2px;color:#c2e7c9;font-weight:600}header p{margin:0;color:#dbece4;font-size:14px}header b{font-size:24px;color:#cdf39b}.rail{height:7px;border-radius:8px;background:#dceae3;overflow:hidden;margin:10px 0}.rail i{display:block;height:100%;background:#13826b;border-radius:8px;transition:width .25s}header .rail{background:#ffffff2c}header .rail i{background:#b8e77f}
+.toolbar{margin:15px 0}.toolbar label{font-size:14px}#warn{font-size:13px;color:var(--accent)}.layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:18px;align-items:start}
+article,details,.panel{border-radius:15px;background:white;border:1px solid var(--line);padding:20px;margin-bottom:14px}.panel{padding:12px}.panel h3{padding:3px 8px 7px;margin:0}.panel small{font-size:12px}nav button{width:100%;text-align:left;border:1px solid transparent;color:#24433e;display:grid;grid-template-columns:29px 1fr auto;gap:5px;padding:9px 6px;align-items:center;font-weight:500}nav button span:first-child{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}nav button.sel{background:#e4f4ec;color:#075442;border-color:#90cdb6;font-weight:650}nav button small{color:var(--muted);font-variant-numeric:tabular-nums}nav button .stamp{color:#087667}#day{scroll-margin-top:12px}.tag{border-radius:6px;padding:3px 8px;background:var(--soft);color:#135745;font-size:13px;font-weight:600}.cardTop{margin-bottom:14px}.intro{color:var(--muted)}.resources{font-size:14px;margin-bottom:15px}.device{background:#f2f6f4;padding:11px 14px;border-radius:9px;font-size:14px;margin-bottom:14px}
+.checkin{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:5px 0 14px}.checkin button{padding:9px 18px}.checkin .quiet{max-width:100%;overflow-wrap:anywhere}
+#tonight{border:1px solid #efdfb8;background:#fff9e9;padding:14px;border-radius:12px;margin:8px 0 18px}#tonight p{font-size:14px;margin:4px 0 10px;color:#685337}#tonight button{color:#724912;border-color:#e7d4aa}
+section{scroll-margin-top:12px}section h3{margin:15px 0 1px;padding:9px 10px;border-radius:8px;background:#eef4f0}section h3 small{font-weight:500}.task{display:flex;align-items:flex-start;gap:9px;padding:12px 6px;border-bottom:1px solid #edf0ef}.task:hover{background:#f7faf8}.task input{margin:3px 2px}.task span{flex:1;overflow-wrap:anywhere}.task input:checked+span{color:#61887a;text-decoration:line-through;text-decoration-color:#a9c3ba}.task small{margin-top:2px;white-space:nowrap}textarea{width:100%;height:110px;resize:vertical;margin:8px 0}aside{padding:13px;background:#f9f6ed;border-radius:9px;margin:14px 0}summary{font-weight:600}details{padding:14px 18px}details[open] summary{margin-bottom:10px}.prices{font-size:14px}footer{margin:10px 0 32px}#budget{margin-top:10px}.panel .quiet{padding:7px}
+@media(max-width:880px){main{padding:12px}.layout>*,header>*{min-width:0}.layout,header{grid-template-columns:minmax(0,1fr);gap:12px}header{padding:18px}.panel{margin:0}nav{display:flex;overflow:auto;gap:6px;scroll-snap-type:x proximity}nav button{flex:none;display:flex;flex-wrap:wrap;width:136px;background:#f6f8f5;gap:2px 8px;scroll-snap-align:start;align-content:center}nav button span:nth-child(2){order:3;width:100%}article{padding:15px}h2{font-size:22px}.toolbar{gap:7px}.toolbar button{padding:6px 8px}section h3{font-size:15px}.task{font-size:14px;padding:12px 0}.panel .quiet{display:none}.panel h3{font-size:14px}}
+#pastList p{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 0;border-top:1px solid var(--line)}
+#menu button{font-size:14px;line-height:1.5}#menu button[data-start]{margin-top:7px}#menu button[data-start]:before{content:attr(data-start);grid-column:1/-1;display:block;color:var(--muted);font-size:12px;letter-spacing:1px;text-align:left;padding-bottom:3px}
+#day .intro{color:var(--ink);font-size:16px;margin-bottom:9px}#day .resources{gap:7px 16px}
+#day .output{background:#ecf6f1;border-left:3px solid #328273;border-radius:6px;padding:12px 14px;margin:18px 0 0}
+#day .device{margin-bottom:10px}#day .checkin{margin:12px 0 16px}
+#day .device b{display:inline-block}
+#day .cardTop{gap:6px 14px}.panel{padding:10px}.layout{grid-template-columns:285px minmax(0,1fr)}
+@media(min-width:1050px){.panel{position:sticky;top:10px;max-height:calc(100vh - 22px);overflow-y:auto}}
+@media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}#menu button[data-start]{margin-top:0}#menu button[data-start]:before{display:none}#menu button{width:158px}#day .intro{font-size:15px}#day h3 small{font-size:12px}}
+.project{padding:0;overflow:hidden}.project summary{padding:12px 18px;line-height:1.65}.project[open] summary{margin-bottom:0;border-bottom:1px solid var(--line)}.project summary small{font-weight:500;margin-left:10px}.project-body{padding:14px 18px}.examples,.marks{display:grid;gap:10px}.examples{grid-template-columns:1fr 1fr}.examples div{padding:12px 14px;border-radius:10px;background:#f1f7f4;overflow-wrap:anywhere}.examples p{font-size:14px;margin:3px 0}.examples small{font-weight:600;color:#17644f}.marks{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 8px}.marks label{font-size:14px}.marks span{display:flex;gap:8px;align-items:center;margin-top:4px}.marks input[type=number]{width:70px;padding:5px 8px}.marks input:invalid{border-color:#b34627}.project h3{margin:16px 0 6px}.project .quiet{margin-bottom:4px}.project #summaryScore{font-size:14px;margin:9px 0 0;padding:8px 12px;border-radius:8px;background:#edf7ef;display:block}.project #summaryScore[data-state=check]{background:#fff6e3;color:#71410b}#goReview{font-size:14px;color:var(--accent);margin-left:8px}#menu button span:nth-child(2){overflow-wrap:anywhere}
+@media(max-width:700px){.examples{grid-template-columns:1fr}.marks{grid-template-columns:1fr 1fr}.project-body{padding:12px}.project summary small{display:block;margin:2px 0 0 16px}}
+</style>
+<main>
+<header><div><small>MYLLM　 /　11 DAYS　·　MAC + CUDA</small><h1>我的 MiniGPT 问答助手</h1><p>训练一个能解释概念、调用计算器的终端助手，完成实时 Agent 论文对照实验。</p></div>
+<div><div class=spread><span id=stats></span><b id=percent></b></div><div class=rail><i id=bar></i></div><p id=attendance></p></div></header>
+<div class="spread toolbar"><div class=row><label>起始日 <input type=date id=start></label><button id=today>定位今天</button><button id=next>首个未完成日</button><button id=focus>第 4 天 · 单头注意力</button></div><div class=row><span role=status id=warn></span><button id=save>下载带进度的副本</button></div></div>
+<details class="project" id="project">
+<summary>项目目标与验收记录 <small id="scoreTitle">第 11 天 · 20 道留出题</small></summary>
+<div class="project-body">
+<div class="spread"><p><b>同一个终端，两种回答</b>　以下为目标示例，实际表现以留出题为准。</p><a href="./MiniGPT-问答与计算器实验手册.md" target="_blank" rel="noopener">查看实验手册 ↗</a></div>
+<div class="examples">
+<div><small>01　知识短答</small><p><b>什么是梯度？</b></p><p>模型回答　梯度由各个偏导数组成，指向函数值上升最快的方向。</p></div>
+<div><small>02　调用计算器</small><p><b>帮我计算 25 乘以 4</b></p><p>模型生成　<code>{"op":"*","a":25,"b":4}</code></p><p>程序校验并执行　25 × 4 = 100</p></div>
+</div>
+<h3>用没练过的题验证模型</h3>
+<p class="quiet">第 5 天留出概念新问法，第 9 天留出新数字组合和异常输入，第 10 天锁定版本后再测。开发演示不计分。记录实际通过题数，未测试时留空。</p>
+<div class="marks">
+<label>概念回答正确<span><input id="qaRight" type="number" min="0" max="8" step="1" placeholder="待测"> / 8</span></label>
+<label>指令与结果都正确<span><input id="calcRight" type="number" min="0" max="8" step="1" placeholder="待测"> / 8</span></label>
+<label>正确拒绝或追问<span><input id="denyRight" type="number" min="0" max="4" step="1" placeholder="待测"> / 4</span></label>
+<label>错误执行的题数<span><input id="wrongCalls" type="number" min="0" max="20" step="1" placeholder="待测"> / 20</span></label>
+</div>
+<p class="quiet">建议目标　概念题至少 6 道，算术题至少 7 道，异常输入 4 道全通过，错误执行 0 道。分别记录训练成果与打卡进度，未达目标也可以完成实验。</p>
+<output id="summaryScore" aria-live="polite"></output>
+</div></details>
+<div class=layout>
+<div class=panel><h3 class=spread>学习日程 <small>● 已签到</small></h3><nav id=menu aria-label="选择学习日"></nav><div class=quiet>签到记录实际日期，任务完成度按勾选统计。一天的课程可以分几次学完。</div></div>
+<div>
+<article id=day></article>
+<details class=prices><summary>显卡选择与费用估算　·　可选 <span id=cap></span> 卡时</summary>
+<div class=row><label>主卡 <select id="gpu"><option>RTX 5090</option><option>RTX 4090</option><option>L40S</option><option>A100</option></select></label><label>每小时 ¥ <input type=number min=0 step=.01 id=price placeholder="选填"></label></div>
+<div id=budget></div><div id=spent></div><small>主卡切换后按当前单价重算。费用不含存储、流量和最低计费。</small></details>
+<details><summary>租卡指南　·　首次使用前展开</summary>
+<p>第 1–5 天和第 8–11 天用 Mac。第 6 天可预留 2 小时做基础训练，第 7 天可预留 3 小时做预训练和对照。第 8、9 天先在 Mac 做小批量微调。5 个卡时是可选的练习预算，含配置和重载验证。按需要租用单张 <a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/">RTX 5090 32 GB</a>，核实实际显存和镜像兼容性。若比 <a href="https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/">RTX 4090 24 GB</a> 贵 20% 以内，优先选 5090。贵 20%–50% 时比较跑完相同步数的总费用，贵超过 50% 时优先 4090。这是预算建议。超过 32 GB 需求时先减小批量，再考虑 L40S 48 GB 或 A100 80 GB。建议 16 核 CPU、64 GB 内存、100–200 GB SSD。选 Linux、预装 CUDA 版 PyTorch、支持 SSH 的环境。确认计费粒度、停机后磁盘费用、数据保留期限和自动停机选项。只连接新实例。</p>
+<p><b>起步配置</b>　4 层，隐藏维度 128，4 头，长度 128，批量先试 8。按训练材料建表并预留特殊编号和工具字符。基础实验可用短窗口，问答时窗口要能容纳完整的问题、回答和结束标记。先跑通一批再扩展。使用自写或获授权语料，数据有限时只评估流程。</p>
+<p><b>开机前</b>　在 Mac 上备好脚本、数据、配置和记录表。租用新实例后，核对地址和 SSH 端口，用 VS Code Remote-SSH 连接，选择远端 Python。计费时间含开机、传输与排错。超时就记下卡点，先结束计费。</p>
+<p><b>上机</b>　在远程终端执行 <code>nvidia-smi</code>，再用 <code>python -c "import torch; print(torch.__version__,torch.version.cuda,torch.cuda.is_available())"</code> 检查环境。确认模型和输入都在 cuda，跑一个批次再看显存。参考 <a href="https://pytorch.org/get-started/locally/">PyTorch 安装说明</a>。</p>
+<p><b>收工</b>　把配置、代码、词表、检查点、环境版本和日志下载到 Mac。验证可读、可重载后按平台规则停机或释放，核对账单。关闭 VS Code 不代表停机。时价估算不包含存储、流量和最低计费等费用。</p></details>
+<details><summary>每日安排与论文阅读路线</summary>
+<p><b>第 1–3 天</b>　回看分词、张量与 Bigram。用 <a href="./day_third/third_day.md">第三天笔记</a> 核对相同末字的预测。</p>
+<p><b>第 4–5 天</b>　单头注意力、多头与残差块。把 8 个已学概念整理成 40 条单轮问答。</p>
+<p><b>第 6–7 天</b>　组装 4 层 MiniGPT。保留 RMSNorm、SwiGLU、RoPE 练习和归一化对照，记录问答微调前的验证表现。</p>
+<p><b>第 8–11 天</b>　问答微调 → 混合工具指令训练 → 终端助手 → 20 道留出题。模型负责生成，程序检查后计算。阅读 <a href="./MiniGPT-问答与计算器实验手册.md">实验手册</a> 了解数据划分和判分方式。</p>
+<p><b>同期论文实验</b>　读论文图 2、图 4、图 5 和图 7，把计时、环境、两个单独的智能体和联合方案放进同一个小实验。模拟流可以离线完成，真实 API 用量单独计费。<a target="_blank" rel="noopener" href="../论文合集/Real-Time%20reasoning/Real-Time%20Reasoning%20Agents%20in%20Evolving%20Environments.pdf">打开本地论文</a>　<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2511.04898">在线版</a></p>
+<p>每天最多安排 10 小时，可分为 08:00–12:00、14:00–18:00 和 19:00–21:00 三段。任务计时包含阅读、动手和复盘。按自己的节奏休息，选做不计入进度。</p></details>
+<details id=past hidden><summary>调整前的课程记录</summary><p class=quiet>这里保留首次迁移时的旧课笔记、签到与勾选数量。相同课程的记录随课移动，新任务独立打卡。这里的卡时不重复计入新计划。</p><div id=pastList></div></details>
+</div></div>
+<footer>打卡数据保存在当前浏览器。请沿用原文件和浏览器，定期下载带进度的副本。若浏览器限制本地存储，离开前下载副本，之后从新副本继续。本地资料链接依赖现有目录。外部课程需要联网，网页不会自行调用 API、租卡或训练。</footer>
+</main>
+<script type="application/json" id="snap">{}</script><script>
+const D=[
+ {
+  "title": "Python 与字典",
+  "gpu": 0,
+  "goal": "把一段文字整理成字符和出现次数。",
+  "tip": "使用 MyLLM 里的 .venv。",
+  "refs": [
+   [
+    "第一天笔记",
+    "./day_first/first_day.md"
+   ],
+   [
+    "李沐 · 1.1、5.7",
+    "https://zh.d2l.ai/"
+   ],
+   [
+    "Karpathy · micrograd",
+    "https://karpathy.ai/zero-to-hero.html"
+   ]
+  ],
+  "deliver": "能从新终端运行脚本，打印字频和词元编号。",
+  "extra": "手画字符统计流程，标出第一次遇到某个字符和再次遇到它的区别。",
+  "tasks": [
+   [
+    "基础回顾",
+    "0",
+    "打开 MyLLM，激活 .venv，用 VS Code 运行 hello.py，解释脚本路径和解释器路径。"
+   ],
+   [
+    "基础回顾",
+    "a",
+    "用变量保存模型配置，区分 int、float、str 和 bool，练习运算符、条件判断与循环。"
+   ],
+   [
+    "基础回顾",
+    "b",
+    "从 y = wx + b 推到权重与偏置梯度，在 operators.py 手动更新一次参数。"
+   ],
+   [
+    "基础回顾",
+    "c",
+    "练习列表索引、增删改查和遍历。给定 8 条损失，算出平均值 4.3125 和下降率约 97.14%。"
+   ],
+   [
+    "今晚 · 字典基础",
+    "h",
+    "字典 1　新建 dictionary_practice.py。用 model_config 管理模型名、层数、维度、头数、学习率。改为 8 层、256 维，加批量 32，删学习率，遍历并输出长度。",
+    "15"
+   ],
+   [
+    "今晚 · 字典基础",
+    "i",
+    "字典 2　统计“我喜欢学习我喜欢编程”的字频。手查“我、喜、欢”各 2 次，总次数为 10。",
+    "15"
+   ],
+   [
+    "今晚 · 字典基础",
+    "j",
+    "字典 3　遍历“我喜欢学习我喜欢人工智能”，从空字典开始按首次出现分配编号。检查 9 个不同汉字，重复字沿用原编号。",
+    "15"
+   ]
+  ]
+ },
+ {
+  "title": "文本编码、张量与梯度",
+  "gpu": 0,
+  "goal": "把词元编号变成张量，观察损失怎样通过梯度改变权重。",
+  "tip": "用 CPU 运行小批量，保留一组损失和梯度。",
+  "refs": [
+   [
+    "第二天笔记",
+    "./day_second/second_day.md"
+   ],
+   [
+    "复习目录",
+    "./第1-2天复习目录.md"
+   ],
+   [
+    "李沐 · 1.3、1.5、2.3、3.1",
+    "https://zh.d2l.ai/"
+   ],
+   [
+    "Karpathy · micrograd",
+    "https://karpathy.ai/zero-to-hero.html"
+   ]
+  ],
+  "deliver": "15 个窗口产出两组 [15, 8] 张量，线性回归记录 3 次损失、更新 2 次。",
+  "extra": "对照手算，解释两次反向传播之间清除梯度的作用。",
+  "tasks": [
+   [
+    "08:00–09:00 · 任务四｜文字怎样变成预测样本？",
+    "oldk",
+    "4.1　从词表查 ID，编码“我喜欢人工智能”。核对 [0,1,2,5,6,7,8]，不用手填数字。",
+    10
+   ],
+   [
+    "08:00–09:00 · 任务四｜文字怎样变成预测样本？",
+    "repeat",
+    "4.2　输入“我喜欢我”，检查同一个字是否两次保留编号 0。",
+    5
+   ],
+   [
+    "08:00–09:00 · 任务四｜文字怎样变成预测样本？",
+    "unk",
+    "4.3　合并两个编码循环。用“我喜欢编程”验证未收录的两个字各占一个未知词元位置。",
+    15
+   ],
+   [
+    "08:00–09:00 · 任务四｜文字怎样变成预测样本？",
+    "olde",
+    "4.4　对同一份 9 字序列分别切片，检查长度 9、8、8，末对为“智 → 能”。",
+    15
+   ],
+   [
+    "08:00–09:00 · 任务四｜文字怎样变成预测样本？",
+    "context",
+    "逐位置输出 X[:i+1] 和 Y[i]，解释为什么 7 个词元有 6 个预测位置。",
+    10
+   ],
+   [
+    "08:00–09:00 · 任务四｜文字怎样变成预测样本？",
+    "oldl",
+    "说明 keys、values、items、get 如何帮你读词表，记录一个已修复的错误。",
+    5
+   ],
+   [
+    "09:00–11:00 · MyTokenizer｜怎样复用同一份词表？",
+    "oldd",
+    "列表收尾　保留 GPT、加入 Gemma、把 MiniGPT 改为 MyLLM、删除 Qwen，比较前后数量。",
+    5
+   ],
+   [
+    "09:00–11:00 · MyTokenizer｜怎样复用同一份词表？",
+    "oldm",
+    "用 strip、split、join、替换和切片处理样本，说明哪些空白或标点要保留。",
+    10
+   ],
+   [
+    "09:00–11:00 · MyTokenizer｜怎样复用同一份词表？",
+    "oldn",
+    "集合核对不同字符数，元组记录形状。按首次出现顺序分配稳定编号。",
+    5
+   ],
+   [
+    "09:00–11:00 · MyTokenizer｜怎样复用同一份词表？",
+    "old1",
+    "用 MyTokenizer 的建表函数统计字频，核对清洗后的 55 个字与 35 项词表（含未知词元）。",
+    15
+   ],
+   [
+    "09:00–11:00 · MyTokenizer｜怎样复用同一份词表？",
+    "oldo",
+    "将统计和编码封装成函数，用两组输入检查返回值。",
+    15
+   ],
+   [
+    "09:00–11:00 · MyTokenizer｜怎样复用同一份词表？",
+    "oldp",
+    "类中保存词表，写编码与解码方法。解释为何未知词元无法还原原字。",
+    20
+   ],
+   [
+    "09:00–11:00 · MyTokenizer｜怎样复用同一份词表？",
+    "oldq",
+    "拆分模块，检查导入时不会启动训练。",
+    10
+   ],
+   [
+    "09:00–11:00 · MyTokenizer｜怎样复用同一份词表？",
+    "oldr",
+    "用 UTF-8 读取 TXT，保存字频和词表 JSON，重新加载并核对编号。",
+    15
+   ],
+   [
+    "09:00–11:00 · MyTokenizer｜怎样复用同一份词表？",
+    "old2",
+    "核对已知文字的编码与解码，观察重复字和未知字符。查阅租卡与磁盘计费说明，先不开机。",
+    15
+   ],
+   [
+    "09:00–11:00 · MyTokenizer｜怎样复用同一份词表？",
+    "old3",
+    "重开终端后独立运行，说明解释器和脚本路径。",
+    5
+   ],
+   [
+    "09:00–11:00 · MyTokenizer｜怎样复用同一份词表？",
+    "old4",
+    "保存项目笔记，写出从文字到编号的步骤，列出下午要核对的两个梯度。",
+    5
+   ],
+   [
+    "11:00–12:00 · Git｜怎样保留可回查的版本？",
+    "olds",
+    "检查仓库状态，忽略 .venv、权重与私密配置，用 diff --staged 核对后只提交自己的练习。",
+    30
+   ],
+   [
+    "11:00–12:00 · Git｜怎样保留可回查的版本？",
+    "branch",
+    "在 feature/training-data 提交 training_data.py，切回 main 快进合并，用 git log 核对两个分支的指向。",
+    30
+   ],
+   [
+    "13:00–15:00 · 张量｜怎样一次处理多条序列？",
+    "a",
+    "在 Mac 核对 PyTorch 环境。读李沐《数据操作》，创建标量、向量和矩阵，打印形状、类型、设备。",
+    45
+   ],
+   [
+    "13:00–15:00 · 张量｜怎样一次处理多条序列？",
+    "shape",
+    "把等长编号序列组成批次，练习索引、切片和 reshape，检查元素总数。",
+    45
+   ],
+   [
+    "13:00–15:00 · 张量｜怎样一次处理多条序列？",
+    "broadcast",
+    "给每一行加同一个偏置向量，先预测形状，再核对广播结果。",
+    30
+   ],
+   [
+    "15:00–16:00 · 线性代数｜参数变化怎样影响损失？",
+    "b",
+    "比较逐元素乘法、广播和矩阵乘法，先写出形状再运行。",
+    30
+   ],
+   [
+    "15:00–16:00 · 线性代数｜参数变化怎样影响损失？",
+    "0",
+    "手算 y=wx+b 与半平方损失。用 x=10、w=0.8、b=0.5、目标 10，核对损失 1.125 和梯度 −15、−1.5。",
+    30
+   ],
+   [
+    "16:00–17:00 · 自动求导｜怎样检查梯度可靠？",
+    "c",
+    "看 Karpathy micrograd 反向传播，画计算图。用 backward 核对两个偏导数并记录误差。",
+    35
+   ],
+   [
+    "16:00–17:00 · 自动求导｜怎样检查梯度可靠？",
+    "d",
+    "固定参数，重新前向计算两次，比较清零与不清零的梯度，再恢复清零。",
+    25
+   ],
+   [
+    "19:00–21:00 · 训练实验｜怎样判断模型学得更好？",
+    "oldf",
+    "在 operators.py 去掉循环前额外更新，先记录真实损失再判断停止。阈值 1e-7、学习率 0.01 时核对两次更新和三次记录。",
+    15
+   ],
+   [
+    "19:00–21:00 · 训练实验｜怎样判断模型学得更好？",
+    "1",
+    "用 PyTorch 训练线性回归，记录损失。另用三个类别的原始分数和正确类别编号算交叉熵，提高正确类分数再观察损失。",
+    40
+   ],
+   [
+    "19:00–21:00 · 训练实验｜怎样判断模型学得更好？",
+    "oldg",
+    "读笔记中的学习率曲线，对照 0.001、0.005、0.01 和 0.02 的损失变化。",
+    20
+   ],
+   [
+    "19:00–21:00 · 训练实验｜怎样判断模型学得更好？",
+    "2",
+    "对照至少两次运行的首尾损失，确认每轮清零并区分更新次数与记录数。",
+    15
+   ],
+   [
+    "19:00–21:00 · 训练实验｜怎样判断模型学得更好？",
+    "e",
+    "留下学习率、初始损失、结束损失对照表。",
+    10
+   ],
+   [
+    "19:00–21:00 · 训练实验｜怎样判断模型学得更好？",
+    "3",
+    "解释前向、反向和更新各解决什么问题，指出一次梯度累积错误及修复方式。",
+    15
+   ],
+   [
+    "19:00–21:00 · 训练实验｜怎样判断模型学得更好？",
+    "4",
+    "保存代码与实验记录，写下第 3 天第一步。",
+    5
+   ]
+  ]
+ },
+ {
+  "title": "数据集与 Bigram",
+  "gpu": 0,
+  "goal": "沿用 MyTokenizer，完成第一个能逐字续写的语言模型。",
+  "tip": "上午 4 小时整理数据，下午和晚上 5 小时做 Bigram。无需租卡。",
+  "refs": [
+   [
+    "第三天笔记",
+    "./day_third/third_day.md"
+   ],
+   [
+    "Bigram 实验结果",
+    "./day_third/day3_results.json"
+   ],
+   [
+    "已有窗口代码",
+    "./MyLLM/MyTokenizer/training_data.py"
+   ],
+   [
+    "第二天笔记",
+    "./day_second/second_day.md#7-张量与训练数据"
+   ],
+   [
+    "李沐 · 8.1–8.3",
+    "https://zh.d2l.ai/"
+   ],
+   [
+    "Karpathy · makemore 第一讲",
+    "https://karpathy.ai/zero-to-hero.html"
+   ]
+  ],
+  "deliver": "保存训练集与验证集清单、词表、权重、两段续写和重载前后的预测。",
+  "extra": "比较调高和调低采样温度时，重复字符的比例怎样变化。",
+  "tasks": [
+   [
+    "数据准备 · 复用分词器",
+    "split",
+    "用现有 5 句话练习划分，每行当作一份文档。先按清洗后的文本去重，留 1 份验证，其他用于训练。分别切窗，检查两边的原文不重叠。",
+    50
+   ],
+   [
+    "数据准备 · 复用分词器",
+    "vocab",
+    "只用训练集重新建词表，另存为训练用词表，保留原 vocab.json。用同一张表编码验证集，数一数未知字。",
+    40
+   ],
+   [
+    "数据准备 · 复用分词器",
+    "dataset",
+    "用 Dataset 包装窗口，实现长度查询和按序号取样。9 个字、输入长 4、步长 1，可得到 5 对样本。打印第一对，核对标签右移一位。",
+    65
+   ],
+   [
+    "数据准备 · 复用分词器",
+    "loader",
+    "用 DataLoader 取 3 条样本，确认 X、Y 均为 [3, 4]。只打乱训练集，分别统计一个 epoch 的批数、样本数和更新次数。",
+    55
+   ],
+   [
+    "数据准备 · 复用分词器",
+    "inspect",
+    "从一个批次解码出首行。对照文字核对首尾两个目标，保存一份批量样例。",
+    30
+   ],
+   [
+    "Bigram · 从一个字预测下一个字",
+    "conditional",
+    "用“我喜欢学习、我喜欢编程、我热爱生活”手算“我”后面是“喜”的概率。Bigram 只参考当前一个词元。",
+    30
+   ],
+   [
+    "Bigram · 从一个字预测下一个字",
+    "bigram",
+    "用 nn.Module 和 nn.Embedding(V, V) 查出下一词元分数。V 取训练词表实际大小，记录输入 [3, 4] 和输出 [3, 4, V]。",
+    60
+   ],
+   [
+    "Bigram · 从一个字预测下一个字",
+    "train",
+    "保留第一次预测，把分数整理为 [12, V]、目标整理为 [12]。使用交叉熵、梯度清零、反向传播和优化器跑 100 步，对照首尾损失。",
+    95
+   ],
+   [
+    "Bigram · 从一个字预测下一个字",
+    "sample",
+    "固定同一个开头，依次取最后一个位置的分数。分别用贪心选择和随机采样，每次追加一个词元，生成两段文字。",
+    75
+   ],
+   [
+    "Bigram · 从一个字预测下一个字",
+    "save",
+    "保存模型和训练词表，重新加载后对照同一输入的原始分数，记录验证损失。5 句语料只用来验证流程。",
+    40
+   ]
+  ]
+ },
+ {
+  "title": "单头注意力与上下文",
+  "gpu": 0,
+  "goal": "从“人工智能”和“我希望能”两个前缀出发，验证末字相同、前文不同的时候，注意力输出怎样变化。",
+  "tip": "先手算“我喜欢”的一行，再用 PyTorch 核对。今天只检查向量和可见范围，回答问题的训练放在第 8 天。",
+  "refs": [
+   [
+    "问答与计算器实验手册",
+    "./MiniGPT-问答与计算器实验手册.md"
+   ],
+   [
+    "回看第三天的“能”",
+    "./day_third/third_day.md"
+   ],
+   [
+    "李沐 · 10.1–10.2",
+    "https://zh.d2l.ai/"
+   ],
+   [
+    "Attention · §3.2.1",
+    "https://arxiv.org/pdf/1706.03762"
+   ],
+   [
+    "本地论文 · Attention",
+    "../论文合集/智能体前置学习资料（7份）/02 Transformer - Attention Is All You Need.pdf"
+   ]
+  ],
+  "deliver": "单头注意力代码、权重热力图、因果性测试、同末字对照结果和两张问答卡。",
+  "extra": "去掉掩码，观察测试何时失败",
+  "tasks": [
+   [
+    "读图与手算",
+    "a",
+    "写下 Q、K、V 分别代表什么，手算一行点积。",
+    45
+   ],
+   [
+    "读图与手算",
+    "0",
+    "给“我喜欢”三个词元分别画出查询 Q、键 K、值 V，标出每组向量的维度。",
+    55
+   ],
+   [
+    "读图与手算",
+    "b",
+    "检查分数矩阵的宽度，说明为什么要除以头维度的平方根。",
+    50
+   ],
+   [
+    "实现单头因果注意力",
+    "1",
+    "计算 Q 与 K 的点积并缩放，保留含对角线的下三角位置，再做 Softmax 和加权求和。",
+    105
+   ],
+   [
+    "实现单头因果注意力",
+    "c",
+    "将掩码应用在 Softmax 之前，检查每一行至少保留一个位置。",
+    45
+   ],
+   [
+    "实现单头因果注意力",
+    "2",
+    "打印注意力矩阵。把“我喜欢”换成“我喜爱”，保持前两个位置输入不变，验证它们的输出不受最后一字影响。",
+    65
+   ],
+   [
+    "检查输出与记录",
+    "d",
+    "画一张注意力热力图，标出每行权重最大的位置。",
+    45
+   ],
+   [
+    "检查输出与记录",
+    "e",
+    "用相同输入比较手算与程序结果，记下最大误差。",
+    45
+   ],
+   [
+    "检查输出与记录",
+    "3",
+    "每行权重之和约为 1，未来位置权重为 0。",
+    35
+   ],
+   [
+    "检查输出与记录",
+    "4",
+    "保存本次代码与实验记录，留下一个可重新运行的小例子。",
+    20
+   ],
+   [
+    "连接问答 · 上下文有什么用",
+    "qaContext",
+    "用第三天的词表编码“人工智能”和“我希望能”。先核对 Bigram 末行相同，再用同一套非零向量与投影比较注意力末行，记录最大差值。",
+    25
+   ],
+   [
+    "连接问答 · 上下文有什么用",
+    "qaCards",
+    "从今天的实验提炼两张卡，分别解释“什么是注意力”和“为什么遮住未来”。每张写一句短答和一个得分要点，作为第 5 天的起点。",
+    15
+   ]
+  ]
+ },
+ {
+  "title": "多头、残差与问答样本",
+  "gpu": 0,
+  "goal": "完成四头模型块，再把已学概念整理成可训练的单轮问答，提前留出新问法。",
+  "tip": "沿用每头 32 维的设置。每个概念写 1 条短答和 5 种问法，按用途分开保存。",
+  "refs": [
+   [
+    "问答与计算器实验手册",
+    "./MiniGPT-问答与计算器实验手册.md"
+   ],
+   [
+    "第二天笔记",
+    "./day_second/second_day.md"
+   ],
+   [
+    "第三天笔记",
+    "./day_third/third_day.md"
+   ],
+   [
+    "李沐 · 5.1–5.2、10.3–10.4、11.1",
+    "https://zh.d2l.ai/"
+   ],
+   [
+    "Attention · 图 1、§3.2.2",
+    "https://arxiv.org/pdf/1706.03762"
+   ]
+  ],
+  "deliver": "可复用的模型块、梯度检查、8 张知识卡与 40 条问答。训练 24 条，验证 8 条，封存测试 8 条。",
+  "extra": "比较有无残差时的梯度",
+  "tasks": [
+   [
+    "画出维度变化",
+    "a",
+    "区分词元、批量、头数和头维度，写出拆头与合头顺序。",
+    55
+   ],
+   [
+    "画出维度变化",
+    "0",
+    "画出批量 2、长度 8、维度 128、4 个头的形状变化。",
+    65
+   ],
+   [
+    "画出维度变化",
+    "b",
+    "画出位置嵌入、注意力、前馈层和两条残差路径。",
+    40
+   ],
+   [
+    "组装 Transformer Block",
+    "1",
+    "实现 4 头注意力、前置 LayerNorm、两条残差和前馈层。在模型块外将位置嵌入与词嵌入相加。",
+    125
+   ],
+   [
+    "组装 Transformer Block",
+    "c",
+    "检查拆头、拼接和输出投影后形状，确认残差相加两端一致。",
+    45
+   ],
+   [
+    "组装 Transformer Block",
+    "2",
+    "用随机张量做一次正向和反向，检查参数注册、梯度与输出形状。",
+    65
+   ],
+   [
+    "核对梯度和因果性",
+    "d",
+    "打印可训练参数列表，确认每一层都收到梯度。",
+    35
+   ],
+   [
+    "核对梯度和因果性",
+    "e",
+    "重复未来信息泄漏测试，保存能单独运行的模型块。",
+    45
+   ],
+   [
+    "核对梯度和因果性",
+    "3",
+    "输入输出均为 [2,8,128]，能解释为什么每头是 32 维。",
+    35
+   ],
+   [
+    "核对梯度和因果性",
+    "4",
+    "保存本次代码与实验记录，留下一个可重新运行的小例子。",
+    30
+   ],
+   [
+    "问答数据 · 学过的知识变成短答",
+    "qaBuild",
+    "补齐 8 个概念。沿用注意力和因果掩码，再选张量、梯度、学习率、交叉熵、分词器和模型权重。每个答案限一句，写清必须答到的要点。",
+    25
+   ],
+   [
+    "问答数据 · 学过的知识变成短答",
+    "qaSplit",
+    "每个概念写 5 种问法，去重后按 3 训、1 验、1 测划分。把同一套改写模板留在同一分区，封存测试问题。对照一个问题的输入和标签。",
+    35
+   ]
+  ]
+ },
+ {
+  "title": "组装 MiniGPT 与续写",
+  "gpu": 2,
+  "goal": "训练 4 层基础模型并恢复检查点，保留学习问答之前的真实输出。",
+  "tip": "先在 Mac 跑通一个批次。可选单卡 2 小时，覆盖短训练和检查点恢复。训练前先为提问、回答、结束、填充和工具指令留好编号。",
+  "refs": [
+   [
+    "问答与计算器实验手册",
+    "./MiniGPT-问答与计算器实验手册.md"
+   ],
+   [
+    "第 3 天的加载器",
+    "./MyLLM/MyTokenizer/dataloader.py"
+   ],
+   [
+    "参考特殊编号与标签",
+    "./MiniGPT/data.py"
+   ],
+   [
+    "李沐 · 11.1–11.2、3.1",
+    "https://zh.d2l.ai/"
+   ],
+   [
+    "Karpathy · Let's build GPT",
+    "https://karpathy.ai/zero-to-hero.html"
+   ],
+   [
+    "CS336 · 训练部分",
+    "https://stanford-cs336.github.io/spring2025/"
+   ]
+  ],
+  "deliver": "基础版 base.pt、词表与特殊编号、训练配置、可恢复的检查点、续写对照和微调前的验证输出。",
+  "extra": "固定生成长度，比较两种采样温度对重复字的影响。",
+  "tasks": [
+   [
+    "模型 · 先用小批量跑通",
+    "config",
+    "从自写学习笔记中整理一小份训练与验证文本，按文档划分。仅用训练材料建表，加入约定的角色标记、数字和工具符号，冻结编号。检查留出的题目没有混入训练。",
+    60
+   ],
+   [
+    "模型 · 先用小批量跑通",
+    "a",
+    "画出词嵌入、位置嵌入、模型块、归一化和输出层，逐层标注张量形状。",
+    40
+   ],
+   [
+    "模型 · 先用小批量跑通",
+    "0",
+    "串联词嵌入、位置嵌入、4 个模型块和输出层。核对 [批量, 长度, 词表大小]。逐词元生成，收到结束标记或达到长度上限就停。",
+    100
+   ],
+   [
+    "模型 · 先用小批量跑通",
+    "b",
+    "在 Mac 上对一个批次计算交叉熵并反向传播，检查可训练参数的梯度。",
+    50
+   ],
+   [
+    "模型 · 先用小批量跑通",
+    "1",
+    "反复训练一个小批次，确认模型能记住样本。正式训练前重新初始化参数，保留一份初始状态。",
+    55
+   ],
+   [
+    "训练 · 记录可以重复的起点",
+    "optim",
+    "配置 AdamW、学习率预热和梯度裁剪。明确验证间隔、停止条件与最大更新步数。",
+    65
+   ],
+   [
+    "训练 · 记录可以重复的起点",
+    "short",
+    "本机或单卡短跑。租卡时按下方指南检查 CUDA。记录训练和验证损失、学习率、梯度范数，保存模型与优化器、调度器、步数及随机状态。",
+    70
+   ],
+   [
+    "训练 · 记录可以重复的起点",
+    "restore",
+    "主动停一次，再从检查点恢复。核对学习率、步数、固定输入下的预测分数。若租卡，下载并验证文件后停机核账。",
+    50
+   ],
+   [
+    "生成 · 对照训练前后",
+    "d",
+    "用相同开头和生成长度，在训练前后各保留 3 段输出，标记重复或明显不通顺的样例。",
+    45
+   ],
+   [
+    "生成 · 对照训练前后",
+    "summary",
+    "归档 base.pt、固定词表、配置、日志与重载命令。区分单批记忆和验证集表现，给问答实验留独立目录，避免覆盖基础版。",
+    35
+   ],
+   [
+    "问答起点 · 先记录再微调",
+    "qaProbe",
+    "用 8 条验证问题测试基础版。每次只输入“开始、问题、回答标记”，不带答案。固定贪心生成与长度上限，保存原始输出和按要点评出的成绩。",
+    30
+   ]
+  ]
+ },
+ {
+  "title": "现代架构与预训练",
+  "gpu": 3,
+  "goal": "保留 RMSNorm、SwiGLU、RoPE 三个独立练习。只切换归一化方式做两组训练，用验证集决定问答模型的起点。",
+  "tip": "前 5 小时练习结构，后 5 小时训练和比较。可选单卡 3 小时。两组共用同一词表和训练设置，保留第 6 天原版。",
+  "refs": [
+   [
+    "问答与计算器实验手册",
+    "./MiniGPT-问答与计算器实验手册.md"
+   ],
+   [
+    "本地论文 · LLaMA",
+    "../论文合集/智能体前置学习资料（7份）/10 LLaMA - Open and Efficient Foundation Language Models.pdf"
+   ],
+   [
+    "LLaMA · §2.2",
+    "https://arxiv.org/pdf/2302.13971"
+   ],
+   [
+    "李沐 · 7.3、9.5、9.7–9.8、10.4、11.1",
+    "https://zh.d2l.ai/"
+   ],
+   [
+    "CS336 · 训练部分",
+    "https://stanford-cs336.github.io/spring2025/"
+   ]
+  ],
+  "deliver": "三项架构练习、两条损失曲线、两组检查点与选择理由。锁定下次微调用的权重及配置。",
+  "extra": "单独开一个实验版本，把 RoPE 接到 Q、K 并移除原位置嵌入，保留原始基线。",
+  "tasks": [
+   [
+    "现代架构 · 逐个理解和实现",
+    "a",
+    "画出基础模型，在 LayerNorm、前馈层和位置嵌入处标注替换方案。读 LLaMA §2.2，把三项设计各概括成一句话。",
+    35
+   ],
+   [
+    "现代架构 · 逐个理解和实现",
+    "rms",
+    "RMSNorm　手算一组向量的均方根，再实现按均方根归一化与可学习缩放。检查输出形状，并与 LayerNorm 对照。",
+    70
+   ],
+   [
+    "现代架构 · 逐个理解和实现",
+    "swiglu",
+    "SwiGLU　实现两路投影，让一路通过 SiLU 后与另一路逐元素相乘，再投影回原维度。核对中间宽度和参数量。",
+    75
+   ],
+   [
+    "现代架构 · 逐个理解和实现",
+    "rope",
+    "RoPE　用二维向量演示不同位置的旋转，核对长度近似不变，再观察 Q、K 的相对位置如何改变点积。",
+    75
+   ],
+   [
+    "现代架构 · 逐个理解和实现",
+    "isolated",
+    "把三项练习分别保存。固定同一批输入，单独核对三项输出和梯度，不同时改动多个组件。",
+    45
+   ],
+   [
+    "小规模预训练 · 只改变归一化",
+    "fair",
+    "设置 A 组 LayerNorm 和 B 组 RMSNorm。共用初始的其他权重、数据顺序、批量、学习率、随机种子和训练步数。",
+    45
+   ],
+   [
+    "小规模预训练 · 只改变归一化",
+    "run",
+    "用第 6 天的代码训练两个版本。固定设备和精度，每组用同样方式预热后测速。记录参数量、每秒词元数、训练损失与验证损失。",
+    110
+   ],
+   [
+    "小规模预训练 · 只改变归一化",
+    "best",
+    "分别保存最近一次和验证损失最低的检查点，重载最佳版本并生成短文。若租卡，下载验证后停机，记录总词元量、时长和卡费。",
+    55
+   ],
+   [
+    "小规模预训练 · 只改变归一化",
+    "curve",
+    "在同一横轴上画两组训练和验证损失曲线，标出哪个版本的验证损失更低，保留结果不明显的情况。",
+    55
+   ],
+   [
+    "小规模预训练 · 只改变归一化",
+    "limits",
+    "整理结构图和对照表，记录语料、步数和不确定性。按验证损失选起点，差异不明显时保留基础版。若更换起点，重跑第 6 天的 8 条验证问题，保存微调前基线。",
+    35
+   ]
+  ]
+ },
+ {
+  "title": "问答微调与流式输出",
+  "gpu": 0,
+  "goal": "让基础模型学会读完问题再回答。只用验证题比较微调前后效果，再测量第一段输出与完整回答的时间差。",
+  "tip": "本地单轮短答实验。模型只看到问题时也要能生成答案。小语料可以检验流程，泛化能力要另测。",
+  "refs": [
+   [
+    "问答与计算器实验手册",
+    "./MiniGPT-问答与计算器实验手册.md"
+   ],
+   [
+    "参考回答标签",
+    "./MiniGPT/data.py"
+   ],
+   [
+    "参考训练循环",
+    "./MiniGPT/train.py"
+   ],
+   [
+    "InstructGPT · 只看监督微调",
+    "../论文合集/智能体前置学习资料（7份）/04 InstructGPT - Training Language Models to Follow Instructions with Human Feedback.pdf"
+   ],
+   [
+    "论文 · §2 时间压力",
+    "../论文合集/Real-Time%20reasoning/Real-Time%20Reasoning%20Agents%20in%20Evolving%20Environments.pdf#page=4"
+   ],
+   [
+    "论文 · §6 真实耗时",
+    "../论文合集/Real-Time%20reasoning/Real-Time%20Reasoning%20Agents%20in%20Evolving%20Environments.pdf#page=10"
+   ],
+   [
+    "论文 · 图 10",
+    "../论文合集/Real-Time%20reasoning/Real-Time%20Reasoning%20Agents%20in%20Evolving%20Environments.pdf#page=30"
+   ],
+   [
+    "RealtimeGym 导读",
+    "../论文合集/Real-Time%20reasoning/RealtimeGym反应型智能体源码与全项目导读.md"
+   ]
+  ],
+  "deliver": "qa.pt、回答标签样例、8 条验证回答对照、流式时间表与三种响应状态。",
+  "extra": "改变生成长度上限，对照首段延迟与总用时，观察答案何时会被截断。",
+  "tasks": [
+   [
+    "问答微调 · 只给答案部分打分",
+    "qaPack",
+    "用第 5 天的 24 条训练问答拼出“开始｜问题｜回答标记｜短答｜结束”。检查每个标记只占一个编号，验证没有截断答案或结束标记。",
+    50
+   ],
+   [
+    "问答微调 · 只给答案部分打分",
+    "qaMask",
+    "标签右移一位。问题与填充目标设为 -100，保留答案首字到结束标记。打印一行对照，确认回答标记位置预测的是答案首字。",
+    55
+   ],
+   [
+    "问答微调 · 只给答案部分打分",
+    "qaFit",
+    "加载第 7 天选定的权重，先用 2 条样本验证能学会，再从原起点正式微调。仅用训练集更新参数，按验证表现选 qa.pt，保留原权重。",
+    90
+   ],
+   [
+    "问答微调 · 只给答案部分打分",
+    "qaEval",
+    "固定同一组 8 条验证问题，逐条生成到结束标记或上限。对照微调前后的原文和得分，标注答错、复读和不停机。保留两条失败样例或说明没有失败。",
+    55
+   ],
+   [
+    "问答微调 · 只给答案部分打分",
+    "qaTerminal",
+    "完成终端短答模式。输入问题，只显示新生成的回答。支持空输入、退出和连续单轮提问，每次清空上一轮上下文。",
+    50
+   ],
+   [
+    "模型接口 · 先模拟再接入",
+    "timing",
+    "读论文第 4 页图 3 和第 10 页表 2。分清生成长度模拟的时间与真实经过的秒数，记录两种方法各控制什么。",
+    30
+   ],
+   [
+    "模型接口 · 先模拟再接入",
+    "contract",
+    "约定统一接口，输入是请求、允许的动作和时间预算，输出是文本片段。先按固定间隔回放一条短答和一条示例指令。",
+    30
+   ],
+   [
+    "模型接口 · 先模拟再接入",
+    "stream",
+    "拼接跨片段的回答或模拟指令。记录开始、首段、完整响应和首个合法动作的时间。普通文本与动作分开统计。",
+    45
+   ],
+   [
+    "模型接口 · 先模拟再接入",
+    "api",
+    "把本地问答生成接入同一接口。分别跑一次模型生成和模拟流，日志写清来源。外部 API 选做，密钥不进日志。",
+    25
+   ],
+   [
+    "计时 · 区分 Token 预算和响应延迟",
+    "tokens",
+    "记录输出 token 数，使用模型对应的计数或服务返回的用量。片段数不能直接当作 token 数。模拟流单独标注模拟单位。",
+    25
+   ],
+   [
+    "计时 · 区分 Token 预算和响应延迟",
+    "budget",
+    "分别设定生成上限和截止时间。超时或无法解析出有效动作时走默认路径，记录原因，忽略迟到结果。",
+    35
+   ],
+   [
+    "计时 · 区分 Token 预算和响应延迟",
+    "table",
+    "对同一输入改变预算，记录生成长度、首段延迟、总时间、动作是否及时。区分算得慢和输出格式错误。",
+    30
+   ],
+   [
+    "计时 · 区分 Token 预算和响应延迟",
+    "result",
+    "画生成长度与耗时的散点图，对照论文图 10。写明测试使用的模型或模拟器，不把论文的耗时系数当成设备常数。",
+    20
+   ]
+  ]
+ },
+ {
+  "title": "工具调用与动态环境",
+  "gpu": 0,
+  "goal": "让同一个模型按输入生成短答或计算指令，Python 只执行通过检查的加减乘。再把超时处理用到动态环境里。",
+  "tip": "本地运行。现有算术练习只含一位数，先验证 0–9，再补两位数与混合位数。计算结果由 Python 得出。",
+  "refs": [
+   [
+    "问答与计算器实验手册",
+    "./MiniGPT-问答与计算器实验手册.md"
+   ],
+   [
+    "算术模板与数据划分",
+    "./MiniGPT/data.py"
+   ],
+   [
+    "微调参考",
+    "./MiniGPT/train.py"
+   ],
+   [
+    "论文 · §2 图 2",
+    "../论文合集/Real-Time%20reasoning/Real-Time%20Reasoning%20Agents%20in%20Evolving%20Environments.pdf#page=3"
+   ],
+   [
+    "论文 · 默认动作",
+    "../论文合集/Real-Time%20reasoning/Real-Time%20Reasoning%20Agents%20in%20Evolving%20Environments.pdf#page=5"
+   ],
+   [
+    "base.py",
+    "../论文合集/Real-Time%20reasoning/RealtimeGym/src/realtimegym/environments/base.py"
+   ]
+  ],
+  "deliver": "混合训练的 assistant.pt、工具解析器与验证日志、可独立推进的环境、一次过期动作回放。",
+  "extra": "改变环境更新间隔，观察默认动作比例如何变化。",
+  "tasks": [
+   [
+    "工具调用 · 把语言转换成可检查的指令",
+    "calcData",
+    "参考 data.py，按有序数字对划分训练、验证和测试。逐步扩展到 0–99 的加减乘，覆盖“25 乘以 4”这类混合位数。留 8 道新算式和 4 道异常输入做最终测试。",
+    55
+   ],
+   [
+    "工具调用 · 把语言转换成可检查的指令",
+    "calcMix",
+    "从 qa.pt 开始，混合概念题、计算题和无法处理的反例。按批平衡样本，继续只训练回答部分。生成普通短答或工具标记加 JSON，保留 assistant.pt。",
+    85
+   ],
+   [
+    "工具调用 · 把语言转换成可检查的指令",
+    "calcExec",
+    "只处理完整且带工具标记的指令。用 JSON 解析，检查字段、运算符、两个整数范围和问题中的数字与运算是否一致。只允许加减乘，拒绝无效请求，禁用 eval。",
+    70
+   ],
+   [
+    "工具调用 · 把语言转换成可检查的指令",
+    "calcVerify",
+    "用验证样例检查模型是否选对回答方式、操作数及顺序、执行结果。复测 8 条问答，比较 qa.pt 和 assistant.pt，单独记录格式出错和问答退步。",
+    50
+   ],
+   [
+    "工具调用 · 把语言转换成可检查的指令",
+    "calcFault",
+    "给解析器送入截断、越界、缺字段和无效操作。检查四种情况都不调用计算器，并记录错误原因和用时。",
+    30
+   ],
+   [
+    "动态环境 · 建立可重复的最小例子",
+    "env",
+    "读图 2，画出等待智能体的循环和固定时钟循环。约定位置、障碍、终点、碰撞与停止条件。",
+    35
+   ],
+   [
+    "动态环境 · 建立可重复的最小例子",
+    "interface",
+    "设计 reset、observe、step，动作限制为左移、右移、停留。为小练习指定默认动作“停留”，写清与论文环境的区别。",
+    40
+   ],
+   [
+    "动态环境 · 建立可重复的最小例子",
+    "clock",
+    "给每一步分配序号和截止时间。没有动作时也要移动障碍并记录默认动作。先让智能体故意慢两步，观察环境继续更新。",
+    40
+   ],
+   [
+    "并发 · 保证环境不会卡住",
+    "async",
+    "用 asyncio 分开调度环境时钟和模拟模型请求，按固定截止时间推进。记录每一次等待和返回。",
+    50
+   ],
+   [
+    "并发 · 保证环境不会卡住",
+    "thread",
+    "用工作线程处理一次阻塞调用，通过队列传消息。给消息附上步号、创建时间和有效期，只读取已发布的状态快照。",
+    45
+   ],
+   [
+    "并发 · 保证环境不会卡住",
+    "stale",
+    "按步号过滤过期动作，避免把第 1 步的结果执行在第 3 步。结束时取消或回收剩余任务。",
+    35
+   ],
+   [
+    "并发 · 保证环境不会卡住",
+    "log",
+    "在同一个场景下模拟及时、延迟和无响应三种情况，统计环境步数、超时数、默认动作数和碰撞数。",
+    35
+   ],
+   [
+    "并发 · 保证环境不会卡住",
+    "replay",
+    "用固定种子和相同延迟序列回放一次，保存状态、候选动作、实际执行动作和结果。",
+    25
+   ]
+  ]
+ },
+ {
+  "title": "终端助手与两种 Agent",
+  "gpu": 0,
+  "goal": "用一条终端命令进入助手，分别演示知识短答、计算和无法处理的输入。再对照反应型与规划型智能体。",
+  "tip": "先做终端演示，使用开发样例排错。小车环境保留独立规则基线，两边共用时限和日志方法。",
+  "refs": [
+   [
+    "问答与计算器实验手册",
+    "./MiniGPT-问答与计算器实验手册.md"
+   ],
+   [
+    "论文 · §3 两类智能体",
+    "../论文合集/Real-Time%20reasoning/Real-Time%20Reasoning%20Agents%20in%20Evolving%20Environments.pdf#page=5"
+   ],
+   [
+    "论文 · 图 6 案例",
+    "../论文合集/Real-Time%20reasoning/Real-Time%20Reasoning%20Agents%20in%20Evolving%20Environments.pdf#page=8"
+   ],
+   [
+    "reactive.py",
+    "../论文合集/Real-Time%20reasoning/RealtimeGym/src/realtimegym/agents/reactive.py"
+   ],
+   [
+    "planning.py",
+    "../论文合集/Real-Time%20reasoning/RealtimeGym/src/realtimegym/agents/planning.py"
+   ]
+  ],
+  "deliver": "可重启的终端助手、三类演示记录，以及同场景的反应与规划实验成绩、失败轨迹。",
+  "extra": "比较每步都重新规划和沿用原计划时的额外耗时。",
+  "tasks": [
+   [
+    "终端助手 · 一次启动，两种回答",
+    "cliLoad",
+    "从独立入口加载 assistant.pt 和匹配词表，不触发训练。每次读取一条问题，让模型决定输出正文或工具请求，用户不用手动切换模式。",
+    55
+   ],
+   [
+    "终端助手 · 一次启动，两种回答",
+    "cliRoute",
+    "接入计算器，核对“什么是梯度”和“帮我计算 25 乘以 4”。非法或超时的指令不执行。保存用户输入、模型原文、执行状态、最终显示和耗时。",
+    60
+   ],
+   [
+    "终端助手 · 一次启动，两种回答",
+    "cliDev",
+    "用开发样例覆盖改写、操作数次序、空输入和缺少条件。重启后复测。标明模型输出与规则兜底，锁定最终权重、词表、提示格式和生成配置。",
+    55
+   ],
+   [
+    "基线一 · Reactive Agent",
+    "read",
+    "读第 5 页第 3 节和第 8 页图 6。标记每次决策看到的状态，以及动作真正执行时的状态。",
+    35
+   ],
+   [
+    "基线一 · Reactive Agent",
+    "react",
+    "每步只读最新观察，在限时内给出一个合法动作。实现输出解析、截止时间和默认动作，记录动作来源。",
+    60
+   ],
+   [
+    "基线一 · Reactive Agent",
+    "greedy",
+    "安排一个就近移动容易陷入死路的场景，记录反应智能体的逐步选择。",
+    35
+   ],
+   [
+    "基线二 · Planning Agent",
+    "plan",
+    "用带步号的状态快照生成多步计划。允许规划跨越多个环境步，计划未返回时按规则执行默认动作。",
+    65
+   ],
+   [
+    "基线二 · Planning Agent",
+    "queue",
+    "把计划放入动作队列，每步取出一个动作。记录计划开始、返回和执行的步号，队列耗尽时再次规划。",
+    45
+   ],
+   [
+    "基线二 · Planning Agent",
+    "stale",
+    "让障碍在规划期间改变位置，保留一条计划发布时已过时的轨迹。若未出现，记录实际结果。",
+    45
+   ],
+   [
+    "对照 · 固定环境和评价方法",
+    "compare",
+    "两种方法使用相同场景、种子、更新间隔和步数上限。记录到达率、碰撞率、超时率与完成步数。",
+    55
+   ],
+   [
+    "对照 · 固定环境和评价方法",
+    "cases",
+    "把两次失败按时间排在一起，圈出做决定时缺少的信息。保留代码版本和实验参数。",
+    40
+   ]
+  ]
+ },
+ {
+  "title": "问答验收与论文实验",
+  "gpu": 0,
+  "goal": "用一次封存测试检验模型的短答、工具调用和拒绝能力，再完成简化版 AgileThinker 三组对照实验。",
+  "tip": "先评估已经选好的模型，记录全部结果。实时实验可以使用本地模拟，说明采用的控制策略和延迟来源。",
+  "refs": [
+   [
+    "问答与计算器实验手册",
+    "./MiniGPT-问答与计算器实验手册.md"
+   ],
+   [
+    "论文 · §3 图 4",
+    "../论文合集/Real-Time%20reasoning/Real-Time%20Reasoning%20Agents%20in%20Evolving%20Environments.pdf#page=6"
+   ],
+   [
+    "论文 · §4 图 5",
+    "../论文合集/Real-Time%20reasoning/Real-Time%20Reasoning%20Agents%20in%20Evolving%20Environments.pdf#page=7"
+   ],
+   [
+    "论文 · §5 图 7",
+    "../论文合集/Real-Time%20reasoning/Real-Time%20Reasoning%20Agents%20in%20Evolving%20Environments.pdf#page=9"
+   ],
+   [
+    "agile.py",
+    "../论文合集/Real-Time%20reasoning/RealtimeGym/src/realtimegym/agents/agile.py"
+   ]
+  ],
+  "deliver": "20 题逐题记录、终端助手运行说明、模型与匹配词表、三组实时实验数据和失败回放。",
+  "extra": "将并行版改为交替分配计算时间，比较相同总生成预算下的表现。",
+  "tasks": [
+   [
+    "项目验收 · 先锁定模型再打开测试题",
+    "qaFinal",
+    "用封存的 8 条新问法、8 道新算式和 4 条异常输入各跑一次。记录输入、模型原文、是否调用工具、最终结果、判分与错误类型。测试后不据此选权重。",
+    70
+   ],
+   [
+    "项目验收 · 先锁定模型再打开测试题",
+    "qaReport",
+    "在页面上方填写项目验收记录。保留一个成功例和一个失败例，分别说明模型和程序各自做了什么。打包运行说明、配置、词表和权重，复核从新终端启动。",
+    45
+   ],
+   [
+    "双线程协作 · 规划持续运行",
+    "diagram",
+    "读图 4。标出每步总时长 T_E 和末段反应时长 T_R，满足 0 \u003c T_R ≤ T_E。规划在整步持续运行。",
+    35
+   ],
+   [
+    "双线程协作 · 规划持续运行",
+    "planner",
+    "规划线程读取快照，分段发布带步号的建议，例如“前路可能堵塞”。使用可见的短提示或模拟文本，写入线程安全的共享缓冲区。",
+    75
+   ],
+   [
+    "双线程协作 · 规划持续运行",
+    "reactor",
+    "在每步末段启动反应线程。读取最新观察和此刻已发布的部分建议，不等待完整计划。提示过期时降级为只看当前状态。",
+    65
+   ],
+   [
+    "双线程协作 · 规划持续运行",
+    "timeout",
+    "为动作设定截止时间，过期或不合法时使用默认动作。记录建议何时可见、反应何时启动、最终采用什么动作。",
+    45
+   ],
+   [
+    "三组对照 · 同一环境与相同时间压力",
+    "budget",
+    "固定环境更新间隔，尝试两种反应时间占比。记录规划和反应各自用量，区分相同截止时间与相同总算力。",
+    50
+   ],
+   [
+    "三组对照 · 同一环境与相同时间压力",
+    "three",
+    "用同一组种子分别运行反应、规划和联合方案。改变一次时间压力，保留各组原始日志和样本数。",
+    75
+   ],
+   [
+    "三组对照 · 同一环境与相同时间压力",
+    "scores",
+    "比较到达率、碰撞率、超时率与步数。对照图 5 和图 7，记录有帮助、没有帮助或来不及使用的规划提示。",
+    50
+   ],
+   [
+    "复盘 · 让结果可以重现",
+    "review",
+    "选一条失败轨迹，标出观察、建议、最后期限与动作。说明小环境、模拟延迟和论文真实实验之间的差距。",
+    35
+   ],
+   [
+    "复盘 · 让结果可以重现",
+    "redo",
+    "从干净目录重跑一个固定场景。保存运行说明、依赖、参数、结果表与结构图，复查费用和备份。",
+    35
+   ]
+  ]
+ }
+]
+const $=id=>document.getElementById(id)
+const key='minigpt-agent11-v2'+location.pathname
+const legacyKeys=['mini15gpu-v1'+location.pathname]
+const backupLabels=['Python 与字典','张量与梯度','分词与数据集','第一台租赁实例','单头注意力','多头与残差块','组装 MiniGPT','现代模型结构','原课 9','小规模预训练','原课 11','原课 12','原课 13','原课 14','复现与结业']
+const plans=D.map(d=>d.tasks)
+const plannedHours=D.reduce((sum,d)=>sum+d.gpu,0)
+const slots=D.map((_,idx)=>idx)
+const blank=()=>({c:Array(5).fill(false),tasks:{},visits:[],n:'',h:''})
+const record=r=>Object.assign(blank(),r||{})
+const readState=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+function valueOfTask(a,k){return !!(/^[0-4]$/.test(k)?a.c[k]:a.tasks[k])}
+function migrate(legacy){
+  const past=(legacy.days||[]).map(record)
+  const copy=j=>record(JSON.parse(JSON.stringify(past[j]||{})))
+  function combine(indexes,matching){
+    const r=blank(),seen=new Set(),notes=[]
+    let hours=0
+    for(const j of indexes){
+      const data=past[j]
+      if(!data)continue
+      data.visits.forEach(x=>seen.add(x))
+      if(data.n)notes.push((indexes.length>1?'【'+backupLabels[j]+'】\n':'')+data.n)
+      hours+=Number(data.h)||0
+    }
+    r.visits=[...seen].sort();r.n=notes.join('\n\n');r.h=hours||''
+    for(const [newID,j,oldID] of matching){
+      if(past[j]&&valueOfTask(past[j],oldID)){
+        if(/^[0-4]$/.test(newID))r.c[newID]=true
+        else r.tasks[newID]=true
+      }
+    }
+    return r
+  }
+  const days=[copy(0),copy(1),
+    combine([2,3],[['split',2,'0'],['vocab',2,'b'],['conditional',3,'a']]),
+    copy(4),copy(5),
+    combine([6],[['a',6,'a'],['0',6,'0'],['b',6,'b'],['1',6,'1'],['d',6,'d']]),
+    combine([7,9],[['a',7,'a']]),blank(),blank(),blank(),blank()]
+  const active=({2:2,3:2,4:3,5:4,6:5,7:6,9:6})[legacy.active]??2
+  return {...legacy,revision:2,days,active,archive:past}
+}
+const saved=JSON.parse($('snap').textContent)
+let s=[saved,readState(key)].filter(x=>x?.revision===2&&x.days?.length===D.length).sort((a,b)=>(b.time||0)-(a.time||0))[0]
+if(!s){
+  const older=[saved,...legacyKeys.map(readState)].filter(x=>Array.isArray(x?.days)).sort((a,b)=>(b.time||0)-(a.time||0))[0]
+  s=migrate(older||{})
+}
+const records=s.days
+s.start=s.start||'2026-12-27'
+s.gpu=s.gpu||'RTX 5090'
+s.rates=s.rates||{[s.gpu]:s.price||''}
+$('gpu').value=s.gpu
+$('cap').textContent=plannedHours
+function device(j){return D[j].gpu?'Mac 或 '+s.gpu+' · '+D[j].gpu+' 卡时':'Mac 本地'}
+function dateKey(){
+  let now=new Date()
+  return new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+}
+const duration=m=>[m>=60?Math.floor(m/60)+' 小时':'',m%60?m%60+' 分钟':''].filter(Boolean).join(' ')
+function archiveSummary(){
+  const el=$('pastList')
+  el.replaceChildren()
+  const entries=s.archive||[]
+  for(let j=2;j<entries.length;j++){
+    const r=entries[j]
+    if(!r) continue
+    const marked=[...r.c,...Object.values(r.tasks)].filter(Boolean).length
+    if(!marked&&!r.n&&!r.visits.length&&!Number(r.h))continue
+    const p=document.createElement('p')
+    p.textContent=(backupLabels[j]||'旧课')+'　·　已勾选 '+marked+' 项　·　'+(r.h||0)+' 卡时'+(r.visits.length?'　·　'+r.visits.join('、'):'')+(r.n?'\n'+r.n:'')
+    el.append(p)
+  }
+  $('past').hidden=!el.children.length
+}
+archiveSummary()
+
+function checked(j,k){if(k.startsWith('old'))return checked(0,k.slice(3));const a=records[j];return !!(/^[0-4]$/.test(k)?a.c[k]:a.tasks[k])}
+const count=(j,arr=plans[j])=>arr.filter(t=>checked(j,t[1])).length
+const minutes=arr=>arr.reduce((sum,t)=>sum+(Number(t[3])||0),0)
+const current=()=>Math.min(D.length-1,Math.max(0,(Date.parse(dateKey())-Date.parse(s.start))/86400000))
+let i=Math.min(D.length-1,Math.max(0,s.active??2))
+$('start').value=s.start;$('price').value=s.rates[s.gpu]||''
+function persist(){
+  s.time=Date.now()
+  try{localStorage.setItem(key,JSON.stringify(s));$('warn').textContent='已本地保存'}
+  catch{$('warn').textContent='请下载副本保存';$('warn').style.color='#a24221'}
+}
+const fieldIDs=['qaRight','calcRight','denyRight','wrongCalls']
+s.qaReport=s.qaReport||{}
+function markSummary(){
+  const fields=fieldIDs.map(id=>$(id))
+  const result=$('summaryScore')
+  const invalid=fields.some(el=>!el.validity.valid)
+  const n=fields.filter(el=>el.value!==''&&el.validity.valid).length
+  $('scoreTitle').textContent='第 11 天 · 20 道留出题　已记录 '+n+' / 4 项'
+  result.dataset.state='ok'
+  if(invalid){result.dataset.state='check';result.textContent='请填写范围内的整数，越界项不会保存。';return}
+  if(n!==4){result.textContent='请按实际结果填写四项。评分独立保存，原有任务勾选保持不变。';return}
+  const [qa,calc,deny,wrong]=fields.map(el=>Number(el.value))
+  const hits=qa+calc+deny
+  if(wrong>20-hits){result.dataset.state='check';result.textContent='错误执行的题目应记为未通过，请检查题数。';return}
+  const retry=[]
+  if(qa<6)retry.push('新问法')
+  if(calc<7)retry.push('计算指令和参数')
+  if(deny<4)retry.push('异常输入')
+  if(wrong!==0)retry.push('错误执行')
+  if(retry.length)result.dataset.state='check'
+  result.textContent='通过 '+hits+' / 20 题（'+hits*5+'%）　'+(retry.length?'建议复查'+retry.join('、'):'四项均达到建议目标')
+}
+fieldIDs.forEach(id=>{
+  const el=$(id)
+  el.value=s.qaReport[id]??''
+  el.oninput=()=>{
+    if(el.validity.valid){s.qaReport[id]=el.value===''?'':Number(el.value);persist()}
+    markSummary()
+  }
+})
+markSummary()
+function budget(){
+  const rate=+s.rates[s.gpu],h=records.reduce((z,a)=>z+Number(a.h||0),0)
+  $('budget').textContent=s.gpu+' · 可选 '+plannedHours+' 卡时'+(rate?'　用满预计 ¥'+(plannedHours*rate).toFixed(2):'　填入时价查看预算')
+  $('spent').textContent='已用 '+h.toFixed(2)+' / '+plannedHours+' 卡时'+(h&&rate?'　按当前报价约 ¥'+(h*rate).toFixed(2):'')
+}
+function refresh(){
+  let n=0,total=0,complete=0
+  D.forEach((d,j)=>{
+    let k=count(j),l=plans[j].length,done=k===l,visited=records[j].visits.length
+    n+=k;total+=l;complete+=Number(done)
+    const b=$('menu').children[j];b.className=i===j?'sel':''
+    b.setAttribute('aria-pressed',String(i===j))
+    b.innerHTML='<span>'+(j+1).toString().padStart(2,'0')+'</span><span>'+d.title+'</span><small class="'+(visited?'stamp':'')+'">'+(visited?'● ':'')+(done?'✓':k+'/'+l)+'</small>'
+    b.title=device(j)
+  })
+  const pct=Math.round(100*n/total)
+  $('stats').textContent='已完成 '+n+' / '+total+' 项　·　'+complete+' / '+D.length+' 课'
+  $('bar').style.width=$('percent').textContent=pct+'%'
+  const visits=new Set(records.flatMap(a=>a.visits))
+  $('attendance').textContent='累计签到 '+visits.size+' 天　·　'+dateKey()+(visits.has(dateKey())?' 已签到':' 尚未签到')
+  let a=records[i],arr=plans[i],num=count(i),today=dateKey()
+  $('sign').textContent=a.visits.includes(today)?'撤销本课今日签到':'今日签到'
+  $('record').textContent=a.visits.length?'本课签到日　'+a.visits.slice().sort().join('、'):'签到记录实际学习日期，完成一项勾一项。'
+  $('dayProgress').textContent=num===arr.length?'本课已完成':'本课 '+num+' / '+arr.length
+  $('dayRail').style.width=(100*num/arr.length)+'%'
+  document.querySelectorAll('#day section').forEach((block,j)=>{
+    const group=arr.filter(t=>t[0]===groups[i][j])
+    block.querySelector('small').textContent=(i>=2?duration(minutes(group))+'　·　':'')+count(i,group)+' / '+group.length
+  })
+  if(!i){
+    const remaining=plans[0].filter(t=>t[0].startsWith('今晚')&&!checked(0,t[1]))
+    $('nightStatus').textContent=remaining.length?'今晚还有 '+remaining.length+' 项 · 约 '+minutes(remaining)+' 分钟':'今晚的清单已完成'
+    $('resume').textContent=remaining.length?'继续第一项未完成练习 ↓':'查看今晚的练习'
+  }
+  budget()
+}
+const groups=plans.map(p=>Array.from(new Set(p.map(t=>t[0]))))
+function jumpNight(){
+  const item=document.querySelector('#day .night input:not(:checked)')||document.querySelector('#day .night input')
+  item.closest('label').scrollIntoView({block:'center'});item.focus({preventScroll:true})
+}
+function show(j,move=false){
+  i=j;s.active=slots[j]
+  let d=D[i],a=records[i],dt=new Date(Date.parse(s.start)+i*86400000).toISOString().slice(0,10)
+  const $day=$('day')
+  const time=i>=2?' · 约 '+duration(minutes(plans[i])):''
+  const refs=d.refs.map(([name,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+'</a>').join('')
+  $day.innerHTML='<div class="spread cardTop"><span class=tag>DAY '+String(i+1).padStart(2,'0')+' · '+dt+time+'</span><small id=dayProgress></small></div>'+
+    '<h2>'+d.title+'</h2>'+
+    '<div class=rail><i id=dayRail></i></div>'+
+    '<div class=checkin><button class=primary id=sign></button><span class=quiet id=record></span></div>'+
+    (i?'':'<div id=tonight><b id=nightStatus></b><p>复习模型配置、字频和词表。任务四及剩余实践已合并至第 2 天。</p><button id=resume></button></div>')+
+    '<p class=intro>'+d.goal+'</p>'+
+    '<div class="row resources">'+refs+'</div>'+
+    '<div class=device><b>'+device(i)+'</b>　'+d.tip+'</div>'+
+    '<p class=quiet>每个模块先写清要解决的问题，再说明输入如何变成输出。用一次运行结果核对。</p>'+
+    groups[i].map((g,p)=>'<section class="'+((g.startsWith('今晚')||g.startsWith('08:00'))?'night':'')+'"><h3 class=spread>'+g+'<small></small></h3>'+
+      plans[i].filter(t=>t[0]===g).map(([,k,text,m])=>'<label class=task><input type=checkbox data-id="'+k+'" '+(checked(i,k)?'checked':'')+'><span>'+text+'</span>'+(m?'<small>'+m+' 分</small>':'')+'</label>').join('')+'</section>').join('')+
+    '<div class=output><b>当日成果</b>　'+d.deliver+'</div>'+
+    '<aside><b>选做</b>　'+d.extra+'</aside>'+
+    '<div class=row><label>主卡实际小时 <input id=hours type=number min=0 step=0.01 placeholder="小时"></label></div>'+
+    '<label>学习与实验记录<textarea id=note placeholder="记下要解决的问题、实现方法、实际结果和遇到的困难。"></textarea></label><div class=spread><button id=prev>← 上一天</button><button id=after>下一天 →</button></div>'
+  if(i===10){
+    const b=document.createElement('button')
+    b.id='goReview';b.textContent='填写验收记录 ↑'
+    b.onclick=()=>{ $('project').open=true; $('project').scrollIntoView({block:'start'}); $('qaRight').focus({preventScroll:true}) }
+    $day.querySelector('.output').append(b)
+  }
+  if(!i)$('resume').onclick=jumpNight
+  $('sign').onclick=()=>{
+    const day=dateKey()
+    if(a.visits.includes(day))a.visits=a.visits.filter(x=>x!==day)
+    else a.visits.push(day)
+    persist();refresh()
+  }
+  $day.querySelectorAll('input[data-id]').forEach(el=>el.onchange=()=>{
+    const raw=el.dataset.id,prev=raw.startsWith('old'),k=prev?raw.slice(3):raw
+    const owner=prev?s.days[0]:a
+    if(/^[0-4]$/.test(k))owner.c[k]=el.checked
+    else owner.tasks[k]=el.checked
+    persist();refresh()
+  })
+  const hours=$('hours')
+  hours.closest('.row').hidden=!d.gpu&&!a.h;hours.closest('.row').style.display=(!d.gpu&&!a.h)?'none':'';hours.value=a.h??''
+  hours.oninput=()=>{a.h=hours.value===''?'':Math.max(0,+hours.value);persist();budget()}
+  $('note').value=a.n||'';$('note').oninput=e=>{a.n=e.target.value;persist()}
+  $('prev').disabled=i===0;$('after').disabled=i===D.length-1
+  $('prev').onclick=()=>show(i-1,true);$('after').onclick=()=>show(i+1,true)
+  refresh();persist()
+  if(move)$day.scrollIntoView({block:'start'})
+  const tab=$('menu').children[j]
+  if($('menu').scrollWidth>$('menu').clientWidth)$('menu').scrollLeft+=tab.getBoundingClientRect().left-$('menu').getBoundingClientRect().left
+}
+D.forEach((d,j)=>{const el=document.createElement('button');if(j===0||j===2||j===7)el.dataset.start=({0:'基础练习',2:'语言模型与问答数据',7:'问答、工具与实时智能体'})[j];el.onclick=()=>show(j);$('menu').append(el)})
+$('gpu').onchange=e=>{s.gpu=e.target.value;$('price').value=s.rates[s.gpu]||'';show(i)}
+$('price').oninput=e=>{s.rates[s.gpu]=Math.max(0,+e.target.value);persist();budget()}
+$('start').onchange=e=>{if(e.target.value){s.start=e.target.value;show(i)}}
+$('today').onclick=()=>show(current())
+$('focus').onclick=()=>{show(3,true)}
+$('next').onclick=()=>{let j=plans.findIndex((p,n)=>count(n)<p.length);show(j<0?D.length-1:j)}
+function snapshot(){
+  let root=document.documentElement.cloneNode(true)
+  root.querySelector('#snap').textContent=JSON.stringify(s).replaceAll('<','\\u003c')
+  root.querySelector('#pastList').replaceChildren();root.querySelector('#day').replaceChildren();root.querySelector('#menu').replaceChildren()
+  return '<!doctype html>'+root.outerHTML
+}
+$('save').onclick=()=>{
+  persist()
+  let url=URL.createObjectURL(new Blob([snapshot()],{type:'text/html;charset=utf-8'})),a=document.createElement('a')
+  a.href=url;a.download='MiniGPT-Agent-进度-'+dateKey()+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+window.addEventListener('focus',refresh)
+show(i)
+</script></html>

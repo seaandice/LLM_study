@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1～2 天 · 自测练习</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f0;color:#19352f;font:16px/1.7 system-ui;margin:0}main{max-width:880px;margin:auto;padding:30px 20px}header,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a{color:#16604e}h1{font-size:clamp(24px,5vw,36px);margin:12px 0 0}p{margin:8px 0 14px}small,#stats,#note{color:#506963;font-size:14px}progress{accent-color:#14745e;width:100%;height:10px;margin:10px 0 18px}button,select{font:inherit;padding:8px 14px;background:white;border:1px solid #d4ded8;color:#19352f;border-radius:10px;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:#14745e}button:disabled{opacity:.45;cursor:default}.green{background:#10614f;color:white;border-color:#10614f}article{background:#fff;border:1px solid #dce4df;padding:clamp(16px,4vw,36px);margin:18px 0;border-radius:20px;box-shadow:0 8px 20px #16342706}h2{font-size:clamp(20px,4vw,26px);line-height:1.55;margin:14px 0}#tag{font-weight:bold;color:#196953}#answer{background:#ebf5ee;padding:16px;border-radius:12px;margin:14px 0}#answer p{white-space:pre-wrap;overflow-wrap:anywhere}#zero{background:#fff0e8}#one{background:#fff5d9}#ex{font-weight:500}summary{cursor:pointer}footer{margin-top:22px}nav{justify-content:flex-start}[hidden]{display:none!important}
+</style>
+<main>
+<header><b>LLM STUDY　/　DAY 01–02</b><a href="第1-2天复习目录.md">复习目录与综合题 ↗</a></header>
+<h1>合上笔记，讲给自己听</h1>
+<p>先说出问题、解决步骤和预期结果。再展开答案，换一个例子验证。</p>
+<div id="stats" aria-live="polite"></div><progress id="bar" max="18" value="0"></progress>
+<nav><select aria-label="选择复习范围" id="mode"><option value="quick">10 分钟 · 6 题</option><option value="all">全部 18 题</option><option value="weak">只练薄弱题</option><option value="new">未答题</option></select><button id="mix">打乱顺序</button><button id="restart">重练本组</button></nav>
+<article>
+<div class="tools"><span id="tag"></span><small id="pos"></small></div>
+<h2 id="question" aria-live="polite"></h2>
+<div id="work">
+<p id="last"></p>
+<button id="reveal" class="green">已尝试，查看参考答案</button>
+<section id="detail" hidden>
+<div id="answer"><b>参考答案</b><p id="a"></p><b>换例验证</b><p id="ex"></p></div>
+<p id="source"></p>
+<p>按本次表现打分，自动进入下一题。</p>
+<nav><button id="zero">0 · 想不起来</button><button id="one">1 · 需要提示</button><button class="green" id="two">2 · 能独立解释</button></nav>
+</section>
+</div>
+</article>
+<div class="tools"><button id="prev">← 上一题</button><button id="weak">重练薄弱题</button><button id="next">跳过 →</button></div>
+<footer><p id="note">分数只保存在当前浏览器，换设备或清除站点数据后可能丢失。重练不会清除原有分数。</p>
+<details><summary>怎样安排下一次复习？</summary><p>次日重练 0～1 分题，3 天后重画一次模块顺序，7 天后用新语料完成目录里的综合题。答完后可以反问自己，改掉哪一步会让这组输入出错？</p></details>
+</footer></main>
+<script>
+const cards=[{"i": 1, "g": 1, "t": "路径", "q": "终端停在 LLM_study，用脚本的绝对路径运行 main.py，为什么 open(\"data.txt\") 仍可能失败？", "a": "open 的相对路径从当前工作目录开始解析。脚本路径只决定运行哪个文件。先用 pwd 和 ls 核对位置，再用 Path(__file__).resolve().parent / \"data.txt\" 构造路径，并把这个路径传给 open。", "ex": "说出改用终端切换目录的另一种解法。"}, {"i": 2, "g": 1, "t": "虚拟环境", "q": "终端出现 (.venv)，能否证明 Python 和 Git 都在正确位置？", "a": "不能。pwd 查看工作目录，which python 查看解释器，git rev-parse --show-toplevel 查看仓库根目录。MyTokenizer 在 MyLLM 下一级，共用上级的 .venv。", "ex": "从 MyTokenizer 目录重新激活时，用 source ../.venv/bin/activate。"}, {"i": 3, "g": 1, "t": "类型与异常", "q": "配置里读到 \"12\"，乘以 2 得到什么？遇到 \"十二\" 时该检查什么？", "a": "字符串重复得到 \"1212\"。int(\"12\") * 2 才得到 24。int(\"十二\") 会触发 ValueError，先用 type 和 repr 核对输入。", "ex": "解释为什么 bool(\"False\") 为 True。提示是非空字符串。"}, {"i": 4, "g": 2, "t": "循环", "q": "1000 条样本，每批 100 条，完整训练 5 轮。每批更新一次，一共多少次更新？", "a": "每轮 10 批，每批更新一次，所以 50 次。Epoch 计完整遍历，Batch 计一组样本，Step 这里指参数更新一次。", "ex": "若每两批积累一次再更新，总共 25 步。"}, {"i": 5, "g": 2, "t": "梯度方向", "q": "x 和目标都是 10，w=0.8，b=0.5。用半平方损失，求预测、误差、损失与两个梯度。", "a": "预测 8.5，误差用预测减目标得 −1.5，损失 1.125。误差对预测的导数为 1，预测对 w 和 b 的偏导分别是 x 和 1，所以梯度为 −15 和 −1.5。", "ex": "学习率 0.01，同时更新得到 w=0.95、b=0.515。下一次预测为 10.015。"}, {"i": 6, "g": 2, "t": "损失历史", "q": "为什么更新两次，却可能在 loss_history 中看到三个值？", "a": "第一次更新前先记录初始损失，每次更新后再评估一次。先检查停止条件再更新，避免多走一步。列表在循环外创建。", "ex": "按上题参数检查三项约为 1.125、0.0001125、1.125×10⁻⁸。"}, {"i": 7, "g": 3, "t": "字频统计", "q": "“学”出现四次，程序却记录 15，为什么概率总和仍可能是 100%？", "a": "已有次数如果又加上旧值再加 1，计数会变成 1、3、7、15。用 counts[c] = counts.get(c, 0) + 1。错误次数也能除以错误总数得到归一化分布。", "ex": "用 sum(counts.values()) == len(cleaned) 交叉检查，再检查“学”出现 4 次。"}, {"i": 8, "g": 3, "t": "清洗与词表", "q": "项目中的 64、55、34、35 分别代表什么？为什么不能用集合的遍历顺序分配稳定编号？", "a": "64 是原文长度。删除 5 个句号和 4 个换行后剩 55。去重后有 34 种汉字，加上未知标记共 35 项。集合不保证稳定遍历顺序，可按首次出现顺序编号并保存。", "ex": "说明为什么代码语料要保留缩进，句子边界消失会制造什么相邻关系。"}, {"i": 9, "g": 3, "t": "标签移位", "q": "对“我喜欢我”手算 ID、X 和 Y。最后一个位置能看到什么，预测什么？", "a": "项目词表编码为 [0, 1, 2, 0]。X 是 [0, 1, 2]，Y 是 [1, 2, 0]。最后可见“我喜欢”，目标是“我”。X[:i+1] 逐步增长，Y[i] 已经移了一位。", "ex": "令 X 和 Y 完全相同。长度检查仍通过，但目标变成了复制当前位置。说明为什么还要查对齐。"}, {"i": 10, "g": 4, "t": "函数与类", "q": "调用两次 encode，为什么词表要保留，token_ids 却要重新创建？", "a": "self.vocab 在实例中供多个方法共享。token_ids 是一次调用的局部结果。循环外创建空列表，循环内逐字追加，循环后 return。print 只显示结果。", "ex": "把 return 移进循环会怎样？非空输入只编码首字，空输入可能返回 None。"}, {"i": 11, "g": 4, "t": "模块连接", "q": "项目重启后已经有 vocab.json。请从入口讲到 encode，哪些步骤可以跳过？", "a": "run_tokenizer.py 调用 pipeline.load_or_build，后者创建 JsonTokenizer，读取已有词表并返回对象和状态。可以跳过读 TXT、清洗和重新建表。encode 继承自 MyTokenizer。", "ex": "若只有 data.txt，按顺序说出 read_text、clean_text、build_vocab、save_vocab。若清洗后为空，应停止建表。"}, {"i": 12, "g": 4, "t": "JSON 与解码", "q": "为何从正向词表恢复 id_to_char？“我喜欢AI”能完整还原吗？", "a": "JSON 对象的键只能是字符串。读取每项的整数 id 重建反向表，可继续用整数查询。A 和 I 在当前词表都映射到 34，解码得到“我喜欢\u003cUNK>\u003cUNK>”。", "ex": "解释为什么改了 data.txt 但原有词表编号仍没变。要换词表时检查模型与编号是否配套。"}, {"i": 13, "g": 5, "t": "测试发现", "q": "屏幕显示 Ran 0 tests 和 OK，能说明编码正确吗？", "a": "没有测试执行。检查方法名是否以 test_ 开头、测试类是否继承 unittest.TestCase、文件末尾入口是否顶格。项目原有 3 个测试，应先核对实际运行数量。", "ex": "说出 FAIL 与 ERROR 的区别。前者是断言未满足，后者通常是意外异常。"}, {"i": 14, "g": 5, "t": "测试隔离", "q": "“人”在项目里是 5，为什么测试里是 3？两边的未知编号分别是多少？", "a": "setUp 每次从“我喜欢人工智能”建立独立词表。项目里“人”之前多了“学”和“习”。项目未知编号 34，测试未知编号 7。", "ex": "测试词表中“人工智能”应为 [3, 4, 5, 6]，不要把正式词表的编号直接搬入测试。"}, {"i": 15, "g": 5, "t": "往返测试", "q": "encode 与 decode 同时把两个字的编号交换，往返测试一定能发现吗？", "a": "不一定。只要两个方向仍互逆，先编码再解码仍能还原。还要独立写出指定字符的预期编号，分别验证两个方向。", "ex": "用“我喜欢”验证 encode 应为 [0, 1, 2]，用 [3, 4, 5, 6] 独立验证 decode。"}, {"i": 16, "g": 6, "t": "版本区域", "q": "保存代码、git add、git commit、git push 四步分别改变什么？", "a": "保存改变工作区，add 将选定内容放入暂存区，commit 把暂存快照记入本地历史，push 更新配置好的远端。当前首个本地版本为 ddfce68。", "ex": "文件先 add 再改了一行，此时直接 commit 不会收录后来那一行。"}, {"i": 17, "g": 6, "t": "排查 Git", "q": "not a git repository 和 main does not have any commits yet 分别怎么处理？", "a": "前者先检查所在目录并进入 MyLLM/MyTokenizer。后者表示已找到仓库，但分支还没有提交，先查 git status。已经有首个提交的项目不要重复初始化。", "ex": "为什么 .gitignore 不会自动清除已经提交的文件？它主要过滤尚未跟踪的路径。"}, {"i": 18, "g": 6, "t": "差异与版本", "q": "昨天暂存了 A，今天又写了 B。哪个命令分别让你看见 A、B 和两个版本的差异？", "a": "git diff --staged 查看暂存区相对 HEAD 的改动 A。git diff 查看工作区相对暂存区的改动 B。git diff 旧提交 新提交 比较两个版本。", "ex": "工作区干净时，git diff 可以为空。查看第一次提交的文件范围用 git show --stat ddfce68。"}], groups=[["运行环境与路径", "第1天 §1（L14）、第1天 §2（L52）、第1天 §14（L751）、第1天 §15（L784）"], ["Python 数据与训练循环", "第1天 §3（L146）、第1天 §4（L211）、第1天 §5（L252）、第1天 §6（L277）、第1天 §7（L334）"], ["从文字到训练样本", "第1天 §8（L372）、第1天 §9（L558）、第1天 §10（L585）、第2天 §1（L18）、第2天 §2（L67）"], ["分词器与对象状态", "第1天 §11（L605）、第1天 §12（L667）、第1天 §13（L711）、第1天 §16（L808）、第2天 §3（L153）"], ["测试与排错", "第2天 §4（L204）、第1天 §15（L784）"], ["Git 与版本记录", "第1天 §17（L830）、第2天 §5（L256）"]], $=id=>document.getElementById(id), key="myllm-review-1-2-v1";
+let scores={},list=[],idx=0;
+try{scores=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch{}
+function total(){
+ const n=cards.filter(c=>scores[c.i]===2).length,w=cards.filter(c=>scores[c.i]<2).length;
+ $('stats').textContent='全部 18 题　·　独立答出 '+n+'　·　待重练 '+w+'　·　未答 '+(18-w-n);
+ $('bar').value=n;
+}
+function start(){
+ const m=$('mode').value;
+ list=cards.filter(c=>m==='all'||(m==='quick'&&[5,7,9,11,13,16].includes(c.i))||(m==='weak'&&scores[c.i]<2)||(m==='new'&&scores[c.i]===undefined)||m===String(c.g));
+ idx=0;render()
+}
+function render(){
+ total();
+ const c=list[idx];
+ $('detail').hidden=true;$('reveal').hidden=false;$('work').hidden=!c;$('prev').disabled=!idx;$('next').disabled=!c;
+ $('pos').textContent=c?(idx+1)+' / '+list.length:'';
+ if(!c){$('tag').textContent='本轮小结';$('question').textContent=list.length?'已浏览本组。换一组练习，或回到复习目录做综合题。':'当前范围没有题目，请选择其他分组。';return}
+ $('tag').textContent=String(c.i).padStart(2,'0')+' ｜ '+c.t;
+ $('question').textContent=c.q;
+ $('last').textContent=scores[c.i]===undefined?'首次作答':('上次自评 '+scores[c.i]+' / 2');
+ $('a').textContent=c.a;$('ex').textContent=c.ex;$('source').textContent='回看位置　'+groups[c.g-1][1]
+}
+function grade(n){
+ const c=list[idx];if(!c||$('detail').hidden)return;
+ scores[c.i]=n;
+ try{localStorage.setItem(key,JSON.stringify(scores))}catch{$('note').textContent='浏览器未允许本地保存。本次评分只在当前页面有效。'}
+ idx++;render()
+}
+groups.forEach((g,j)=>$('mode').add(new Option(g[0],String(j+1))));
+$('mode').onchange=start;$('restart').onclick=start;
+$('weak').onclick=()=>{$('mode').value='weak';start()};
+$('reveal').onclick=()=>{$('detail').hidden=false;$('reveal').hidden=true};
+['zero','one','two'].forEach((id,n)=>$(id).onclick=()=>grade(n));
+$('prev').onclick=()=>{if(idx>0){idx--;render()}};
+$('next').onclick=()=>{if(idx<list.length){idx++;render()}};
+$('mix').onclick=()=>{for(let i=list.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}idx=0;render()};
+start()
+</script></html>

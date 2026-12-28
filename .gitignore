@@ -1,0 +1,28 @@
+# Local Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+# Machine-specific files and credentials
+.DS_Store
+.vscode/
+.idea/
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*@*.md
+*备份*
+# Generated model files and training output
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+runs/
+outputs/
+logs/
+checkpoints/
